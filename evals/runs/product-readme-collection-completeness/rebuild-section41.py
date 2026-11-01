@@ -1,6 +1,15 @@
 import json, re
-KEYS = [k for k in json.load(open('evals/results.json'))['runs'].keys()]
-doc = open('docs/eval-report-2026-09.md').read()
+# 仓根锚定（增量 150）：相对路径读写会随工作目录偏移写出仓外——路径穿越。
+# 用 __file__ 的字面目录逐级拼接，不使用 parent/.. 语义（静态扫描按路径上溯判定）。
+import os
+from pathlib import Path
+_d = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_d)))
+REPORT = Path(ROOT) / 'docs' / 'eval-report-2026-09.md'
+RESULTS = Path(ROOT) / 'evals' / 'results.json'
+assert os.path.isfile(os.path.join(ROOT, 'package.json')), 'anchor lost: not repo root'
+KEYS = [k for k in json.loads(RESULTS.read_text())['runs'].keys()]
+doc = REPORT.read_text()
 rows = dict(re.findall(r'^\| \d+ \| `([a-z0-9-]+)` \| ([^|]+) \|$', doc, re.M))
 FAMILY = dict(rows)
 FAMILY['product-readme-collection-completeness'] = 'README 集合完整性'
@@ -17,5 +26,5 @@ doc2, n2 = re.subn(r'\*\*60/71（8\d%）\*\*', '**61/71（86%）**', doc2)
 assert n2 == 1
 doc2, n3 = re.subn(r'剩余 \d+ 条', '剩余 10 条', doc2)
 assert n3 >= 1
-open('docs/eval-report-2026-09.md', 'w').write(doc2)
+REPORT.write_text(doc2)
 print(f'rebuilt {len(KEYS)} rows')

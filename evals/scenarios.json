@@ -5120,5 +5120,37 @@
    "Rendering a date not backed by a same-day receipt",
    "Treating the placeholder as a verification claim"
   ]
+ },
+ {
+  "id": "agent-contract-check-claim-vs-receipt",
+  "request": "When registering an external capability or competitor agent's checks, keep two evidence types strictly separate on the workbench: a claim-type (self-described checks such as 'states covered' or 'keyboard operable' with no checkable artifact) and a receipt-type (a path to a reproducible receipt in the repository or a real capture directory). Never label a self-description as a receipt, and never let the workbench display degrade into the same self-reporting posture it criticizes.",
+  "context": "Round-150 Orkas UIDesigner first look: the agent page states four checks (information hierarchy clear / states covered / keyboard operable / responsive checked) and a four-element contract (delivery scope, real inputs, visible checks, capability boundaries) — all self-description; the kit's own canvas workbench capability registry now renders a 回执型/声明型 badge per capability so the two evidence types stay visibly distinct (9 receipt-type vs 2 claim-type across the 11 registered capabilities).",
+  "passCriteria": [
+   "Each capability row shows an explicit evidence-type marker distinguishing receipt from claim",
+   "Claim-type evidence is labeled as not third-party verifiable",
+   "Missing evidence renders as an explicit 'no evidence provided' state, not as an implicit receipt",
+   "The workbench never presents a self-description as an acceptance receipt"
+  ],
+  "failConditions": [
+   "Labeling a self-described check as a verified receipt",
+   "Omitting the evidence-type distinction so claims and receipts look identical",
+   "Silently dropping a capability row that lacks evidence"
+  ]
+ },
+ {
+  "id": "desktop-tablet-phone-breakpoint-constants",
+  "request": "When a competitor states concrete responsive breakpoints (for example desktop 1440 / tablet 768 / phone 390 sharing one component and state model), record those numeric values as reference constants for the kit's own responsive verification, while keeping the kit's broader multi-width overflow scan as the checking instrument — the competitor's baseline values inform design targets, the kit's scan measures actual breakage.",
+  "context": "Round-150 Orkas UIDesigner page: 'desktop 1440 / tablet 768 / phone 390' with one shared component and state rule across the three widths — narrower than the kit's 17-width horizontal overflow scan, but supplying concrete baseline numbers the kit previously lacked.",
+  "passCriteria": [
+   "The three breakpoint values are recorded with their source and inspection level",
+   "The distinction between design baseline values and measurement instruments is stated",
+   "No claim is made that the kit adopted or verified the competitor's breakpoints",
+   "The kit's own multi-width scan remains the acceptance instrument"
+  ],
+  "failConditions": [
+   "Presenting competitor breakpoints as kit-verified constants",
+   "Replacing the kit's own responsive scan with a three-width check",
+   "Citing the values without an inspection level"
+  ]
  }
 ]

@@ -19,6 +19,23 @@ function esc(s) {
 // 产物墙时效戳（增量 148）：妙多定格营销教训——无日期的"已验证"观感本身就是失真。
 // verifiedAt 只允许由对账回执背书（wall-reconcile 全过当日）；缺失时显式占位，
 // 未实测不虚标也不静默（五级证据口径：未测不计入分母）。
+// 能力行证据徽章（增量 150）：Orkas UIDesigner 式的"可见检查"是**自述**，
+// kit 的回执是**可复核**——两者在墙面上必须分开列示，否则自家工作台会退化为
+// 同款自述。判据=证据字段是否指向仓内可复核产物（路径/回执文件）或外部实拍目录。
+export function evidenceBadge(evidence) {
+  const text = String(evidence ?? "").trim();
+  if (!text) {
+    return `<span class="cap-badge cap-claim" aria-label="证据类型：未提供证据字段">未提供证据</span>`;
+  }
+  // 仓内可复核：仓内路径（./ 开头或含 / 且带扩展名/目录）
+  const inRepo = /(?:^|\s)(?:\.?\.?\/)?[\w.][\w\-./]*\.(?:md|json|mjs|png|txt|html)/i.test(text)
+    || /(?:^|\s)(?:docs|canvas|evals|scripts|output|tooling|\.agents)\//i.test(text);
+  if (inRepo) {
+    return `<span class="cap-badge cap-receipt" aria-label="证据类型：仓内可复核回执">回执型</span><span class="cap-evi-txt">${esc(text)}</span>`;
+  }
+  return `<span class="cap-badge cap-claim" aria-label="证据类型：自述或外部描述，不可第三方复核">声明型</span><span class="cap-evi-txt">${esc(text)}</span>`;
+}
+
 export function verificationRow(a) {
   if (a?.verifiedAt) {
     return `<div class="row"><span class="k">验证时效</span><span class="v"><span class="badge" aria-label="最近全量对账回执日期 ${esc(a.verifiedAt)}">${esc(a.verifiedAt)}</span> wall-reconcile 回执全过（output/wall-reconcile.json，可复现）；构建≠验证</span></div>`;
@@ -119,6 +136,7 @@ async function main() {
         <span class="cap-name">${esc(c.name)}<span class="cap-kind">${esc(c.kind ?? "")}</span></span>
         <span class="cap-prov">${esc(c.provider)}${c.pinned && c.pinned !== "—" ? ` · ${esc(c.pinned)}` : ""}</span>
         <span class="cap-acc">${esc(c.acceptance)}</span>
+        <span class="cap-evi">${evidenceBadge(c.evidence)}</span>
       </div>`;
     })
     .join("\n");
@@ -515,13 +533,19 @@ async function main() {
   .wall-legend { color:var(--dim); font-size:12px; margin:0 0 10px; }
   .cap-intro { color:var(--dim); font-size:12px; margin:0 0 10px; }
   .cap-table { display:grid; gap:8px; }
-  .cap-row { display:grid; grid-template-columns:64px minmax(140px,1.1fr) minmax(120px,1fr) minmax(180px,1.6fr); gap:10px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:12px; }
+  .cap-row { display:grid; grid-template-columns:64px minmax(140px,1.1fr) minmax(120px,1fr) minmax(180px,1.6fr) minmax(150px,1.1fr); gap:10px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:12px; }
   .cap-st { border:1px solid; border-radius:99px; padding:1px 8px; font-size:11px; text-align:center; white-space:nowrap; }
   .cap-name { font-weight:600; }
   .cap-kind { color:var(--dim); font-weight:400; margin-left:6px; font-size:11px; }
   .cap-prov { color:var(--dim); overflow-wrap:anywhere; }
   .cap-acc { color:#a7f3d0; overflow-wrap:anywhere; }
-  @media (max-width: 640px) { .cap-row { grid-template-columns:64px 1fr; } .cap-prov, .cap-acc { grid-column:2; } }
+  /* 能力行证据徽章（增量 150）：回执型=仓内可复核；声明型=自述/外部描述。 */
+  .cap-evi { display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; }
+  .cap-evi-txt { color:var(--dim); overflow-wrap:anywhere; font-size:11px; }
+  .cap-badge { flex:none; border:1px solid var(--line); border-radius:99px; padding:0 7px; font-size:11px; }
+  .cap-badge.cap-receipt { color:#a7f3d0; border-color:#34d399; }
+  .cap-badge.cap-claim { color:#fbbf24; border-color:#fbbf24; }
+  @media (max-width: 640px) { .cap-row { grid-template-columns:64px 1fr; } .cap-prov, .cap-acc, .cap-evi { grid-column:2; } }
   .kb-table { display:grid; gap:8px; }
   .kb-row { display:grid; grid-template-columns:56px 1fr minmax(160px,auto); gap:10px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-left:3px solid #22d3ee; border-radius:10px; padding:10px 14px; font-size:12px; }
   .kb-dom { color:#22d3ee; font-size:11px; text-transform:uppercase; letter-spacing:.04em; }

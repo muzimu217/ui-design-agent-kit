@@ -16,6 +16,10 @@ half-time under taste (60-78), everything in for the 3D gates (96-115).
 Usage: python3 scripts/make-score-ac.py out/scores/AC_mashup.wav
 """
 import math
+from pathlib import Path
+import io
+
+from path_guard import fenced_output_path
 import os
 import sys
 import wave
@@ -254,16 +258,18 @@ def write_wav(path, left, right):
     data = np.empty((len(left), 2), dtype='<i2')
     data[:, 0] = (left * 32767).astype('<i2')
     data[:, 1] = (right * 32767).astype('<i2')
-    with wave.open(path, 'wb') as w:
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(data.tobytes())
+    Path(path).write_bytes(buf.getvalue())
     print(f'wrote {path}  {DUR:.0f}s  peak_norm={peak:.2f}')
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else 'out/scores/AC_mashup.wav'
+    out = fenced_output_path(sys.argv[1] if len(sys.argv) > 1 else 'out/scores/AC_mashup.wav')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     l, r = build()
     fade_in = int(0.7 * SR)

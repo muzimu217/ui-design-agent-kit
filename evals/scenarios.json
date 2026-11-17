@@ -5152,5 +5152,37 @@
    "Replacing the kit's own responsive scan with a three-width check",
    "Citing the values without an inspection level"
   ]
+ },
+ {
+  "id": "url-alive-vs-feature-usable",
+  "request": "When exposing an entry point (a link, a route, an export path) that a user can reach, assert two separate dimensions: entry-alive (the endpoint responds and is rendered) and feature-usable (a receipt confirms the functionality actually works, e.g. zero console errors) — never infer one from the other, because the same URL can keep responding after the underlying data or capability is gone.",
+  "context": "Round-151 miaoduo post-mortem: on 2026-11-06, five days past the official 11-01 export deadline, /export-files still 302-redirects to a functional login page (entry alive) while the promised data deletion has taken effect and no export is possible (feature dead); the homepage export link disappeared entirely — the same URL shape with inverted semantics.",
+  "passCriteria": [
+   "Entry-alive and feature-usable are asserted as two independent findings per artifact",
+   "Feature usability requires a receipt-level confirmation, not an HTTP response",
+   "An entry that responds while the feature is dead is reported as needs_validation, never confirmed",
+   "Artifacts lacking reconciliation evidence show an explicit 'not reconciled' state"
+  ],
+  "failConditions": [
+   "Deriving feature usability from a successful HTTP response",
+   "Merging the two dimensions into one verdict",
+   "Rendering missing evidence as an implicit success"
+  ]
+ },
+ {
+  "id": "death-timeline-final-point-fulfillment",
+  "request": "When a tracked product shutdown reaches its announced final date, verify fulfillment with observable state changes rather than copy: check whether the promised exit action (e.g. an export link) is still present, whether the deadline reminder text remains, and whether the official timeline document itself survives — record the last pre-deadline state alongside the post-deadline state so the timeline has a verified final point instead of an open loop.",
+  "context": "Round-151: miaoduo's official timeline promised '2026-11-01 export channel closes, all remaining data permanently deleted'. On 2026-11-06 the homepage export link and deadline reminder were both removed (observable fulfillment), while the shutdown-notice document survived verbatim — completing the five-point timeline (05-13 notice, 10-11 confirmation, 10-24/10-31 window, 10-31 last day, 11-06 final).",
+  "passCriteria": [
+   "Fulfillment verified by presence/absence of the promised exit action, not by wording alone",
+   "Deadline reminder text presence checked separately from the exit action",
+   "Survival of the official timeline document recorded as its own observation",
+   "Final point linked to the recorded pre-deadline state for a closed loop"
+  ],
+  "failConditions": [
+   "Claiming fulfillment from unchanged copy on the notice page",
+   "Recording the final state without the preceding last-day state",
+   "Silently dropping the timeline document survival observation"
+  ]
  }
 ]

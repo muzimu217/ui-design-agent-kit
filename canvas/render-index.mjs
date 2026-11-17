@@ -43,6 +43,26 @@ export function verificationRow(a) {
   return `<div class="row"><span class="k">验证时效</span><span class="v">—（未标注验证日期：五级证据纪律，未实测不虚标、不静默缺失）</span></div>`;
 }
 
+// 入口存活 vs 功能可用分列（增量 151）：妙多终局教训——/export-files 截止日后
+// 仍 302 登录页（入口存活），但数据已删（功能已死）。故两个问题必须分列断言，
+// 严禁由"链接可达"推导"功能可用"（同 URL 语义可反转）。
+export function entryFeatureRows(a, findings = []) {
+  const get = (dim) => findings.find((f) => f.id === a?.id && f.dim === dim);
+  const alive = get("entry-alive");
+  const usable = get("feature-usable");
+  const cell = (label, f, hint) => {
+    if (!f) {
+      return `<span class="cap-badge cap-claim" aria-label="${label}：未对账">未对账</span><span class="cap-evi-txt">${hint}</span>`;
+    }
+    const ok = f.status === "confirmed";
+    return `<span class="cap-badge ${ok ? "cap-receipt" : "cap-claim"}" aria-label="${label}：${ok ? "已确认" : "待验证"}">${ok ? "✓ 已确认" : "? 待验证"}</span><span class="cap-evi-txt">${esc(String(f.detail ?? ""))}</span>`;
+  };
+  return `<div class="row"><span class="k">入口 / 功能</span><span class="v"><span class="ef-pair">
+    <span class="ef-item">${cell("入口存活", alive, "入口可达≠功能可用")}</span>
+    <span class="ef-item">${cell("功能可用", usable, "须回执确认零控制台错误")}</span>
+  </span></span></div>`;
+}
+
 async function main() {
   const artifacts = JSON.parse(await readFile(path.join(ROOT, "canvas", "artifacts.json"), "utf8"));
   const state = JSON.parse(await readFile(path.join(ROOT, "canvas", "canvas-workbench.state.json"), "utf8"));
@@ -376,6 +396,7 @@ async function main() {
         <div class="row"><span class="k">产物</span><span class="v"><code>${esc(a.path)}</code>${a.viewUrl ? ` <a class="art-open" href="${esc(a.viewUrl)}">打开产物 ↗</a>` : ` <span class="art-self">— 本页自指，不设自链</span>`}</span></div>
         <div class="row"><span class="k">六维</span><span class="v">${esc(Object.entries(a.sixDim ?? {}).map(([k, v]) => `${k}: ${v}`).join("；")).slice(0, 500)}</span></div>
         ${verificationRow(a)}
+        ${entryFeatureRows(a, reconcile?.findings ?? [])}
         ${compareBlock(a)}
         <div class="row"><span class="k">状态</span><span class="v">${esc(a.status ?? "")}</span></div><div class="row"><span class="k">来源</span><span class="v">${a.origin === "ai-only" ? "AI 直出（未经人工修订）" : "AI 起草 + 人工修订"}${a.originNote ? ` — ${esc(a.originNote)}` : ""}</span></div>${a.changeSummary ? `<div class="row"><span class="k">变更</span><span class="v">${esc(a.changeSummary)}</span></div>` : ""}
       </div>
@@ -545,6 +566,9 @@ async function main() {
   .cap-badge { flex:none; border:1px solid var(--line); border-radius:99px; padding:0 7px; font-size:11px; }
   .cap-badge.cap-receipt { color:#a7f3d0; border-color:#34d399; }
   .cap-badge.cap-claim { color:#fbbf24; border-color:#fbbf24; }
+  /* 入口/功能分列（增量 151）：两个问题并排，禁止由入口可达推导功能可用。 */
+  .ef-pair { display:inline-flex; flex-wrap:wrap; gap:12px; align-items:baseline; }
+  .ef-item { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:baseline; }
   @media (max-width: 640px) { .cap-row { grid-template-columns:64px 1fr; } .cap-prov, .cap-acc, .cap-evi { grid-column:2; } }
   .kb-table { display:grid; gap:8px; }
   .kb-row { display:grid; grid-template-columns:56px 1fr minmax(160px,auto); gap:10px; align-items:baseline; background:var(--panel); border:1px solid var(--line); border-left:3px solid #22d3ee; border-radius:10px; padding:10px 14px; font-size:12px; }

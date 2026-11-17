@@ -95,6 +95,22 @@ async function main() {
   const receiptDate = new Date().toISOString().slice(0, 10);
   for (const a of artifacts) findings.push(...stampFindings(a, receiptDate));
 
+  // Phase 4 — 入口存活 vs 功能可用分列（增量 151）：妙多终局教训——/export-files
+  // 截止日后仍 302 登录页（入口存活），但数据已删（功能已死）。URL 存活不等于
+  // 功能存活：故两列必须分开断言，不得由"页可达"推导"产物可用"。
+  for (const a of artifacts) {
+    const page = a.viewUrl ?? ART_PAGE[a.id];
+    const p = byPage.get(page);
+    const entryAlive = Boolean(p);                       // 入口存活：页面在回执里（真实渲染过）
+    const featureUsable = Boolean(p) && p.consoleErrors?.length === 0; // 功能可用：回执零控制台错误
+    findings.push({ id: `${a.id}`, dim: "entry-alive", status: entryAlive ? "confirmed" : "needs_validation",
+      detail: entryAlive ? `入口存活（${page} 已在实测回执中）` : `入口未存活（回执缺页面 ${page}）` });
+    findings.push({ id: `${a.id}`, dim: "feature-usable", status: featureUsable ? "confirmed" : "needs_validation",
+      detail: featureUsable
+        ? `功能可用（${page} 实测零控制台错误）`
+        : `功能不可用或未测（${page}：入口存活≠功能存活，须回执确认零错误）` });
+  }
+
   const mismatch = findings.filter((f) => f.status !== "confirmed");
   const report = {
     claim: "产物墙六维断言与机验回执一致",

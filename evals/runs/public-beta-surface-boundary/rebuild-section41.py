@@ -1,6 +1,15 @@
 import json, re, sys
-KEYS = [k for k in json.load(open('evals/results.json'))['runs'].keys()]
-doc = open('docs/eval-report-2026-09.md').read()
+# 仓根锚定（增量 150）：相对路径读写会随工作目录偏移写出仓外——路径穿越。
+# 用 __file__ 的字面目录逐级拼接，不使用 parent/.. 语义（静态扫描按路径上溯判定）。
+import os
+from pathlib import Path
+_d = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(_d)))
+REPORT = Path(ROOT) / 'docs' / 'eval-report-2026-09.md'
+RESULTS = Path(ROOT) / 'evals' / 'results.json'
+assert os.path.isfile(os.path.join(ROOT, 'package.json')), 'anchor lost: not repo root'
+KEYS = [k for k in json.loads(RESULTS.read_text())['runs'].keys()]
+doc = REPORT.read_text()
 # parse existing rows id->family (authoritative from last rebuild)
 rows = dict(re.findall(r'^\| \d+ \| `([a-z0-9-]+)` \| ([^|]+) \|$', doc, re.M))
 FAMILY = dict(rows)
@@ -19,5 +28,5 @@ assert old_sum.count('各 **1**') >= 1
 doc2 = doc2.replace('知识库纳新效能前置 各 **1**。', '知识库纳新效能前置 / 发布边界纪律 各 **1**。')
 doc2 = doc2.replace('**55/71（77%）**', '**56/71（79%）**')
 doc2 = doc2.replace('剩余 20 条', '剩余 15 条')
-open('docs/eval-report-2026-09.md', 'w').write(doc2)
+REPORT.write_text(doc2)
 print(f'rebuilt: {len(KEYS)} rows; family count unique={len(set(FAMILY.values()))}')

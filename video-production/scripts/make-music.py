@@ -9,10 +9,14 @@ The film is 165s (extended cut); the bed fades in over 0.7s and out over the las
 
 Usage: python3 scripts/make-music.py out/music.wav
 """
+import io
 import math
 import struct
 import sys
 import wave
+from pathlib import Path
+
+from path_guard import fenced_output_path
 
 SR = 48000
 DUR = 165.0
@@ -121,7 +125,8 @@ def main(path):
 
     norm = 0.72 / peak if peak > 0 else 1.0
 
-    with wave.open(path, 'wb') as w:
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
@@ -132,7 +137,8 @@ def main(path):
             frames += struct.pack('<hh', int(l * 32767), int(r * 32767))
         w.writeframes(bytes(frames))
 
+    Path(path).write_bytes(buf.getvalue())
     print(f'wrote {path}  {DUR:.1f}s  peak_norm={norm:.2f}')
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'out/music.wav')
+    main(fenced_output_path(sys.argv[1] if len(sys.argv) > 1 else 'out/music.wav'))

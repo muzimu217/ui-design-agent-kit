@@ -15,6 +15,10 @@ obligations. All four share the same timeline: 13 scene boundaries at
 Usage: python3 scripts/make-scores.py out/
 """
 import math
+from pathlib import Path
+import io
+
+from path_guard import fenced_output_path
 import os
 import struct
 import sys
@@ -84,11 +88,13 @@ def write_wav(path, left, right):
     data = np.empty((len(left), 2), dtype='<i2')
     data[:, 0] = (left * 32767).astype('<i2')
     data[:, 1] = (right * 32767).astype('<i2')
-    with wave.open(path, 'wb') as w:
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(data.tobytes())
+    Path(path).write_bytes(buf.getvalue())
     print(f'wrote {path}  {DUR:.0f}s  peak_norm={peak:.2f}')
 
 
@@ -331,7 +337,7 @@ TRACKS = {
 
 
 def main():
-    outdir = sys.argv[1] if len(sys.argv) > 1 else 'out'
+    outdir = fenced_output_path(sys.argv[1] if len(sys.argv) > 1 else 'out')
     os.makedirs(outdir, exist_ok=True)
     only = sys.argv[2] if len(sys.argv) > 2 else None
     for name, fn in TRACKS.items():
